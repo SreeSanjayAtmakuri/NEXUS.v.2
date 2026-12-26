@@ -2,7 +2,6 @@ from contextlib import asynccontextmanager
 import logging
 from pathlib import Path
 
-import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -130,6 +129,8 @@ app = create_app()
 
 
 if __name__ == "__main__":
+    import uvicorn
+
     settings = get_settings()
     uvicorn.run(
         app,
