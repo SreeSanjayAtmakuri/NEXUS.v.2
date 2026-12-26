@@ -1,5 +1,7 @@
 from functools import lru_cache
+import os
 from pathlib import Path
+import tempfile
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -30,7 +32,8 @@ class Settings(BaseSettings):
     def database_path(self) -> Path:
         path = Path(self.api_database_path)
         if not path.is_absolute():
-            path = PROJECT_ROOT / path
+            root = Path(tempfile.gettempdir()) if os.getenv("VERCEL") == "1" else PROJECT_ROOT
+            path = root / path
         return path
 
 

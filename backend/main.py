@@ -1,8 +1,11 @@
 from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.core.config import get_settings
 from backend.core.database import Database
@@ -33,6 +36,7 @@ import httpx
 
 
 logger = logging.getLogger(__name__)
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 @asynccontextmanager
@@ -92,6 +96,16 @@ def create_app() -> FastAPI:
         version="0.2.0",
         lifespan=lifespan,
     )
+    application.mount(
+        "/static",
+        StaticFiles(directory=PROJECT_ROOT / "roadguard" / "static"),
+        name="static",
+    )
+
+    @application.get("/", include_in_schema=False)
+    async def dashboard() -> FileResponse:
+        return FileResponse(PROJECT_ROOT / "nexus_dashboard.html")
+
     application.include_router(health_router)
     application.include_router(sensors_router)
     application.include_router(modules_router)
